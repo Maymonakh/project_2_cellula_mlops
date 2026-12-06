@@ -1,0 +1,24 @@
+model:
+  name: LinearRegression
+  fit_intercept: true
+
+random_forest:
+  n_estimators: 100
+  max_depth: 5
+
+decision_tree:
+  max_depth: 3
+  min_samples_split: 20
+
+training:
+  random_state: 42
+
+mlflow:
+  experiment_name: House Price Prediction
+  tracking_uri: sqlite:///mlflow.db
+
+data:
+  test_size: 0.2
+
+preprocess:
+  max_price: 3000000   # e.g. 3000000 => remove houses above 3M (creates a new data version)

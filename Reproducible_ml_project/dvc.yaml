@@ -1,0 +1,87 @@
+stages:
+  preprocess:
+    cmd: python src/data_preprocessing.py
+    deps:
+      - src/data_preprocessing.py
+      - data/raw/data.csv
+    params:
+      - config/params.yaml:
+          - preprocess
+    outs:
+      - data/processed/cleaned_data.csv
+
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+      - src/feature_engineering.py
+      - data/processed/cleaned_data.csv
+    params:
+      - config/params.yaml:
+          - data.test_size
+          - training.random_state
+    outs:
+      - data/processed/train.csv
+      - data/processed/test.csv
+
+  feature_scaling:
+    cmd: python src/feature_scaling.py
+    deps:
+      - src/feature_scaling.py
+      - data/processed/train.csv
+      - data/processed/test.csv
+    outs:
+      - data/processed/train_scaled.csv
+      - data/processed/test_scaled.csv
+
+  train_linear_regression:
+    cmd: python src/train.py
+    deps:
+      - src/train.py
+      - data/processed/train_scaled.csv
+      - data/processed/test_scaled.csv
+    params:
+      - config/params.yaml:
+          - model
+          - training.random_state
+    outs:
+      - models/linear_regression.pkl
+
+  train_decision_tree:
+    cmd: python src/train_decision_tree.py
+    deps:
+      - src/train_decision_tree.py
+      - data/processed/train_scaled.csv
+      - data/processed/test_scaled.csv
+    params:
+      - config/params.yaml:
+          - decision_tree
+          - training.random_state
+    outs:
+      - models/decision_tree.pkl
+
+  train_random_forest:
+    cmd: python src/train_random_forest.py
+    deps:
+      - src/train_random_forest.py
+      - data/processed/train_scaled.csv
+      - data/processed/test_scaled.csv
+    params:
+      - config/params.yaml:
+          - random_forest
+          - training.random_state
+    outs:
+      - models/random_forest.pkl
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - data/processed/test_scaled.csv
+      - models/linear_regression.pkl
+      - models/decision_tree.pkl
+      - models/random_forest.pkl
+    outs:
+      - reports/model_comparison.png
+    metrics:
+      - reports/metrics.json:
+          cache: false

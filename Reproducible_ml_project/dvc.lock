@@ -1,0 +1,180 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python src/data_preprocessing.py
+    deps:
+    - path: data/raw/data.csv
+      hash: md5
+      md5: 9cb2bcd4e66b982c4e6664e6eea1ab41
+      size: 526795
+    - path: src/data_preprocessing.py
+      hash: md5
+      md5: 0a8f7ed162be13a483078266e489503d
+      size: 2827
+    params:
+      config/params.yaml:
+        preprocess:
+          max_price: 3000000
+    outs:
+    - path: data/processed/cleaned_data.csv
+      hash: md5
+      md5: 67c51da4d5cdf586e7d2ca847b2bf370
+      size: 342919
+  feature_engineering:
+    cmd: python src/feature_engineering.py
+    deps:
+    - path: data/processed/cleaned_data.csv
+      hash: md5
+      md5: 67c51da4d5cdf586e7d2ca847b2bf370
+      size: 342919
+    - path: src/feature_engineering.py
+      hash: md5
+      md5: d0f68e76f90b1cf36a4c6969278b17b0
+      size: 1916
+    params:
+      config/params.yaml:
+        data.test_size: 0.2
+        training.random_state: 42
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 799439aec2bb62abbe9bd873b900ea0c
+      size: 512277
+    - path: data/processed/train.csv
+      hash: md5
+      md5: f86878b7d23405624664d211cf145d19
+      size: 2036806
+  feature_scaling:
+    cmd: python src/feature_scaling.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 799439aec2bb62abbe9bd873b900ea0c
+      size: 512277
+    - path: data/processed/train.csv
+      hash: md5
+      md5: f86878b7d23405624664d211cf145d19
+      size: 2036806
+    - path: src/feature_scaling.py
+      hash: md5
+      md5: 92abf4a8a3c051d2717ebc07bdb51dbb
+      size: 1482
+    outs:
+    - path: data/processed/test_scaled.csv
+      hash: md5
+      md5: 114f7360e19679c171397a47785bb375
+      size: 2532690
+    - path: data/processed/train_scaled.csv
+      hash: md5
+      md5: ca50e48952ca8946a6de47547075d8ca
+      size: 10119122
+  train_linear_regression:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed/test_scaled.csv
+      hash: md5
+      md5: 114f7360e19679c171397a47785bb375
+      size: 2532690
+    - path: data/processed/train_scaled.csv
+      hash: md5
+      md5: ca50e48952ca8946a6de47547075d8ca
+      size: 10119122
+    - path: src/train.py
+      hash: md5
+      md5: 7b85cade51b44bd52b26ffab06de87a0
+      size: 2371
+    params:
+      config/params.yaml:
+        model:
+          name: LinearRegression
+          fit_intercept: true
+        training.random_state: 42
+    outs:
+    - path: models/linear_regression.pkl
+      hash: md5
+      md5: 299060ca06adad498a6d52423ad47c02
+      size: 7159
+  train_decision_tree:
+    cmd: python src/train_decision_tree.py
+    deps:
+    - path: data/processed/test_scaled.csv
+      hash: md5
+      md5: 114f7360e19679c171397a47785bb375
+      size: 2532690
+    - path: data/processed/train_scaled.csv
+      hash: md5
+      md5: ca50e48952ca8946a6de47547075d8ca
+      size: 10119122
+    - path: src/train_decision_tree.py
+      hash: md5
+      md5: 7044c7a94f2bfc0d50e28a2badbe4602
+      size: 2899
+    params:
+      config/params.yaml:
+        decision_tree:
+          max_depth: 3
+          min_samples_split: 20
+        training.random_state: 42
+    outs:
+    - path: models/decision_tree.pkl
+      hash: md5
+      md5: 9504816f15e2b8db874b2a90090dc17a
+      size: 6657
+  train_random_forest:
+    cmd: python src/train_random_forest.py
+    deps:
+    - path: data/processed/test_scaled.csv
+      hash: md5
+      md5: 114f7360e19679c171397a47785bb375
+      size: 2532690
+    - path: data/processed/train_scaled.csv
+      hash: md5
+      md5: ca50e48952ca8946a6de47547075d8ca
+      size: 10119122
+    - path: src/train_random_forest.py
+      hash: md5
+      md5: 06f1ba8951c19364a62afeb91e0f6477
+      size: 2899
+    params:
+      config/params.yaml:
+        random_forest:
+          n_estimators: 100
+          max_depth: 5
+        training.random_state: 42
+    outs:
+    - path: models/random_forest.pkl
+      hash: md5
+      md5: 864849caf56558ca55383464c4dc2d91
+      size: 476017
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/processed/test_scaled.csv
+      hash: md5
+      md5: 114f7360e19679c171397a47785bb375
+      size: 2532690
+    - path: models/decision_tree.pkl
+      hash: md5
+      md5: 9504816f15e2b8db874b2a90090dc17a
+      size: 6657
+    - path: models/linear_regression.pkl
+      hash: md5
+      md5: 299060ca06adad498a6d52423ad47c02
+      size: 7159
+    - path: models/random_forest.pkl
+      hash: md5
+      md5: 864849caf56558ca55383464c4dc2d91
+      size: 476017
+    - path: src/evaluate.py
+      hash: md5
+      md5: c3e7ef30247dccbb54ca195918439261
+      size: 2304
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 80e59b101994a5757c53998734569072
+      size: 485
+    - path: reports/model_comparison.png
+      hash: md5
+      md5: b75edf36bb247aad83c3b82354523756
+      size: 18404
