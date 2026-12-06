@@ -1,0 +1,6 @@
+services:
+  web:
+    build: .
+    container_name: flask-web-app
+    ports:
+      - "5000:5000"

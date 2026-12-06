@@ -1,0 +1,25 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Git metadata
+.git/
+.gitignore
+
+# Temporary and log files
+*.tmp
+*.log
+temp/
+
+# Environment files that may contain secrets
+.env
+.env.*
+
+# IDE and editor files
+.vscode/
+.idea/
